@@ -2,7 +2,7 @@ require "immosquare-colors"
 
 namespace :immosquare_colors do
   ##============================================================##
-  ## bundle exec rake immosquare_extensions:get_complementary_color
+  ## bundle exec rake immosquare_colors:get_complementary_color
   ##============================================================##
   task :get_complementary_color do
     colors = ["#6b89f8", "#222222", "red"]
@@ -14,7 +14,7 @@ namespace :immosquare_colors do
 
 
   ##============================================================##
-  ## tint color
+  ## bundle exec rake immosquare_colors:tint_color
   ##============================================================##
   task :tint_color do
     color = "#6b89f8"

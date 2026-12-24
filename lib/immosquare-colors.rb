@@ -21,7 +21,7 @@ module ImmosquareColors
       begin
         black     = "#000000"
         white     = "#FFFFFF"
-        color_hex = color.start_with?("#") ? color : color_name_to_hex(color)
+        color_hex = to_full_hex(color)
 
         raise("Not valid size") if ![7, 9].include?(color_hex.length)
 
@@ -56,7 +56,7 @@ module ImmosquareColors
     ## separates it from a plain brightness average.
     ##============================================================##
     def relative_luminance(color)
-      color_hex = color.start_with?("#") ? color : color_name_to_hex(color)
+      color_hex = to_full_hex(color)
       channels  = hex_to_rgba(color_hex).first(3).map {|channel| channel / 255.0 }
       linear    = channels.map {|channel| channel <= 0.03928 ? channel / 12.92 : (((channel + 0.055) / 1.055)**2.4) }
       (0.2126 * linear[0]) + (0.7152 * linear[1]) + (0.0722 * linear[2])
@@ -66,7 +66,7 @@ module ImmosquareColors
     ## To transform a hex color to rgba
     ##============================================================##
     def hex_to_rgba(hex_color)
-      hex_color   = hex_color.gsub("#", "")
+      hex_color   = to_full_hex(hex_color.start_with?("#") ? hex_color : "##{hex_color}").delete("#")
       red         = hex_color[0..1].to_i(16)
       green       = hex_color[2..3].to_i(16)
       blue        = hex_color[4..5].to_i(16)
@@ -97,10 +97,10 @@ module ImmosquareColors
     end
 
     ##============================================================##
-    ## Mix color whith white (255, 255, 255)
+    ## Mix color with white (255, 255, 255)
     ##============================================================##
     def tint_color(color, weight)
-      color_hex   = color.start_with?("#") ? color : color_name_to_hex(color)
+      color_hex   = to_full_hex(color)
       r, g, b, a  = hex_to_rgba(color_hex)
       tinted_r    = (((1 - weight) * r) + (weight * 255)).round
       tinted_g    = (((1 - weight) * g) + (weight * 255)).round
@@ -109,10 +109,10 @@ module ImmosquareColors
     end
 
     ##============================================================##
-    ## Mix color whith black (0, 0, 0)
+    ## Mix color with black (0, 0, 0)
     ##============================================================##
     def shade_color(color, weight)
-      color_hex   = color.start_with?("#") ? color : color_name_to_hex(color)
+      color_hex   = to_full_hex(color)
       r, g, b, a  = hex_to_rgba(color_hex)
       shaded_r    = (r * (1 - weight)).round
       shaded_g    = (g * (1 - weight)).round
@@ -128,8 +128,8 @@ module ImmosquareColors
     ## Alpha is carried over from the first color.
     ##============================================================##
     def mix_colors(color_one, color_two, weight)
-      one_hex        = color_one.start_with?("#") ? color_one : color_name_to_hex(color_one)
-      two_hex        = color_two.start_with?("#") ? color_two : color_name_to_hex(color_two)
+      one_hex        = to_full_hex(color_one)
+      two_hex        = to_full_hex(color_two)
       r1, g1, b1, a1 = hex_to_rgba(one_hex)
       r2, g2, b2     = hex_to_rgba(two_hex)
       mixed          = [[r1, r2], [g1, g2], [b1, b2]].map {|from, to| (((1 - weight) * from) + (weight * to)).round }
@@ -162,7 +162,7 @@ module ImmosquareColors
     ## saturation and lightness between 0 and 1.
     ##============================================================##
     def hex_to_hsl(color)
-      color_hex   = color.start_with?("#") ? color : color_name_to_hex(color)
+      color_hex   = to_full_hex(color)
       r, g, b     = hex_to_rgba(color_hex).first(3).map {|channel| channel / 255.0 }
       high, low   = [r, g, b].minmax.reverse
       lightness   = (high + low) / 2.0
@@ -194,6 +194,16 @@ module ImmosquareColors
 
 
     private
+
+    ##============================================================##
+    ## Resolves a color given by name or in hex to its long hex form.
+    ## The CSS short forms repeat each digit: #fc0 is #ffcc00.
+    ##============================================================##
+    def to_full_hex(color)
+      return color_name_to_hex(color) if !color.start_with?("#")
+
+      [4, 5].include?(color.length) ? "##{color[1..].gsub(/./) {|digit| digit * 2 }}" : color
+    end
 
     ##============================================================##
     ## One channel of an HSL → RGB conversion, from the two

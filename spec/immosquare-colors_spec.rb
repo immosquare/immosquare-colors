@@ -168,4 +168,16 @@ RSpec.describe(ImmosquareColors) do
       expect(described_class.shade_color("#FF5733", 0.5)).to(eq("#802C1A"))
     end
   end
+
+  describe("CSS short hex forms") do
+    it("reads them as their long form") do
+      expect(described_class.hex_to_rgba("#fc0")).to(eq([255, 204, 0]))
+      expect(described_class.hex_to_rgba("#fc08")).to(eq([255, 204, 0, 0.53]))
+      expect(described_class.tint_color("#fc0", 0.5)).to(eq(described_class.tint_color("#ffcc00", 0.5)))
+    end
+
+    it("gives white as the complementary color of a short black") do
+      expect(described_class.get_complementary_color("#000")).to(eq("#FFFFFF"))
+    end
+  end
 end
