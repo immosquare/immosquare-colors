@@ -1,3 +1,9 @@
+## [0.1.7] - 2026-12-26
+
+### Fixed
+- hex: the CSS short forms (`#fc0`, `#fc08`) are read as their long form by every method, instead of raising or giving a wrong color
+- `rgba_to_hex`: an alpha that rounds to fully opaque no longer adds a redundant `FF` suffix
+
 ## [0.1.6] - 2026-09-04
 
 ### Added
