@@ -1,6 +1,6 @@
 ---
 created_at: "2023-10-05"
-updated_at: "2026-09-30"
+updated_at: "2026-12-26"
 locale: en
 tags:
   - app:immosquare-colors
@@ -45,7 +45,17 @@ ImmosquareColors.hex_to_rgba("#FF5733FF")
 # => [255, 87, 51, 1.0]
 ```
 
-`ImmosquareColors.rgba_to_hex` converts an RGBA array back to a HEX string. The alpha channel is appended only when its 0–255 byte is below `255`. A missing alpha and an alpha of `1.0` both map to that byte, and so does a float just above `1.0` that still floors to `255`, so none of them gets a suffix.
+Every method that takes a HEX color also accepts the CSS short forms, `#rgb` and `#rgba`, where each digit counts twice: `#fc0` is `#ffcc00`. `hex_to_rgba` alone also accepts a HEX value without its `#`.
+
+```ruby
+ImmosquareColors.hex_to_rgba("#fc0")
+# => [255, 204, 0]
+
+ImmosquareColors.hex_to_rgba("fc0")
+# => [255, 204, 0]
+```
+
+`ImmosquareColors.rgba_to_hex` converts an RGBA array back to a HEX string. The alpha channel is appended only when its 0–255 byte is below `255`: a missing alpha, or an alpha of `1.0` or more, gets no suffix.
 
 ```ruby
 ImmosquareColors.rgba_to_hex([255, 87, 51])
@@ -87,7 +97,7 @@ ImmosquareColors.hsl_to_hex([400, 0.5, 0.5]) == ImmosquareColors.hsl_to_hex([40,
 
 ## Deriving colors with ImmosquareColors: complementary, tint, shade, mix and opposite
 
-The derivation methods of `ImmosquareColors` — `get_complementary_color`, `tint_color`, `shade_color`, `mix_colors` and `get_opposite_color` — accept **either** a HEX string (`"#FF5733"` or `"#FF5733AA"` with alpha) **or** a named color (`"red"`, resolved via `immosquare-constants`).
+The derivation methods of `ImmosquareColors` — `get_complementary_color`, `tint_color`, `shade_color`, `mix_colors` and `get_opposite_color` — accept **either** a HEX string (`"#FF5733"`, `"#FF5733AA"` with alpha, or a short form such as `"#F53"`) **or** a named color (`"red"`, resolved via `immosquare-constants`).
 
 `get_complementary_color` returns `"#000000"` or `"#FFFFFF"` — whichever of the two reads best on the given color, decided by WCAG contrast ratio.
 
